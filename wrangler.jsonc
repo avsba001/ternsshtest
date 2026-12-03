@@ -1,0 +1,40 @@
+{
+  "$schema": "./server/node_modules/wrangler/config-schema.json",
+  "name": "ternsshtest",
+  "main": "server/src/index.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat", "webcrypto_modern_algorithms"],
+  "keep_vars": true,
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ternsshtest",
+      "database_id": "82e9d284-0e33-4ec1-abf1-ac87fc8a957c",
+      "migrations_dir": "server/migrations"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "SSH_SESSION",
+        "class_name": "SshSession"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["SshSession"]
+    }
+  ],
+  "assets": {
+    "directory": "./server/public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": true
+  }
+}
