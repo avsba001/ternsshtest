@@ -14,6 +14,7 @@ import {
 } from "@/lib/sessions";
 import { formatPollIntervalLabel } from "@/lib/status-widget-config";
 import { useSessionStatus } from "@/lib/use-session-status";
+import { getSshDirectionValues, type SshConnectionDetails } from "@/lib/ssh-connection-details";
 import { cn } from "@/lib/utils";
 import { MetricBar } from "@/widgets/shared/MetricBar";
 import { LoadRingChart } from "@/widgets/shared/LoadRingChart";
@@ -37,6 +38,37 @@ function findServer(tree: TreeNode[], serverId: string): Server | null {
     }
   }
   return null;
+}
+
+function SshDetails({ details }: { details: SshConnectionDetails }) {
+  const t = useT();
+  const auth = details.authentication;
+  const directions = (["cipher", "integrity", "compression"] as const).flatMap((field) =>
+    getSshDirectionValues(details.c2s[field], details.s2c[field]).map(({ direction, value }) => (
+      <div key={`${field}-${direction}`}>
+        <dt>{t(`status.ssh.${field}`)} · {t(`status.ssh.${direction}`)}</dt>
+        <dd className="[overflow-wrap:anywhere]">
+          {field === "integrity" && value === "aead" ? t("status.ssh.aead")
+            : value === "none" ? t("status.ssh.none") : <code>{value}</code>}
+        </dd>
+      </div>
+    )),
+  );
+  return (
+    <div className="mt-1 space-y-1 text-[11px] text-[var(--color-muted-foreground)]">
+      {details.kex && <div className="[overflow-wrap:anywhere]">{t("status.ssh.kex")}: <code>{details.kex}</code></div>}
+      {(details.hostSignature || directions.length > 0 || auth) && (
+        <details>
+          <summary className="cursor-pointer">{t("status.ssh.details")}</summary>
+          <dl className="mt-1 space-y-1 [&_dd]:text-[var(--color-foreground)]">
+            {details.hostSignature && <div><dt>{t("status.ssh.hostSignature")}</dt><dd className="[overflow-wrap:anywhere]"><code>{details.hostSignature}</code></dd></div>}
+            {directions}
+            {auth && <div><dt>{t("status.ssh.authentication")}</dt><dd className="[overflow-wrap:anywhere]">{t(`status.ssh.${auth.method}`)}{auth.method === "publickey" && auth.signatureAlgorithm && <> · <code>{auth.signatureAlgorithm}</code></>}</dd></div>}
+          </dl>
+        </details>
+      )}
+    </div>
+  );
 }
 
 export function StatusWidget({
@@ -66,7 +98,7 @@ export function StatusWidget({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-start justify-between gap-2 border-b border-[var(--color-border)] p-3">
+      <div className="max-h-[65%] shrink-0 overflow-y-auto flex items-start justify-between gap-2 border-b border-[var(--color-border)] p-3">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium">
             {server?.name ?? t("common.unknownServer")}
@@ -80,6 +112,9 @@ export function StatusWidget({
               status: t(`session.${session.status}`),
             })}
           </div>
+          {session.sessionId === activeSessionId && session.status === "open" && session.sshDetails && (
+            <SshDetails key={session.sessionId} details={session.sshDetails} />
+          )}
         </div>
         <Button
           size="sm"

@@ -210,8 +210,6 @@ export const en: Messages = {
     disconnected: "Connection closed.",
     wsFailed: "WebSocket connection failed.",
     connectFailed: "Connection failed",
-    hybridKex: "Post-quantum hybrid key exchange",
-    classicalKex: "Classical key exchange",
     passwordIncorrect:
       "Incorrect SSH password. Check the password saved for this server.",
     publicKeyAuthFailed:
@@ -435,6 +433,22 @@ export const en: Messages = {
     sampleDownload: "{time} · Download {rate}",
     sampleUpload: "{time} · Upload {rate}",
     sessionStatus: "{label}: {status}",
+    ssh: {
+      kex: "Key exchange",
+      details: "SSH connection details",
+      hostSignature: "Host signature",
+      cipher: "Encryption",
+      integrity: "Integrity",
+      compression: "Compression",
+      both: "Both directions",
+      c2s: "Worker → server",
+      s2c: "Server → Worker",
+      aead: "Provided by the cipher (no separate MAC)",
+      none: "None",
+      authentication: "User authentication",
+      password: "Password",
+      publickey: "Public key",
+    },
   },
   network: {
     selectServer: "Select or connect a server to view network status",
