@@ -420,7 +420,6 @@ export const zh = {
     sessionStatus: "{label}：{status}",
     ssh: {
       kex: "密钥交换",
-      details: "SSH 连接详情",
       hostSignature: "主机签名",
       cipher: "数据加密",
       integrity: "数据完整性",

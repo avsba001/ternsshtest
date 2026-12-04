@@ -435,7 +435,6 @@ export const en: Messages = {
     sessionStatus: "{label}: {status}",
     ssh: {
       kex: "Key exchange",
-      details: "SSH connection details",
       hostSignature: "Host signature",
       cipher: "Encryption",
       integrity: "Integrity",
