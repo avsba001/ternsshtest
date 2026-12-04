@@ -1,8 +1,6 @@
 import { useId, useState } from "react";
 import { Modal } from "@/components/Modal";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useT } from "@/i18n";
 import { api } from "@/lib/api";
 
@@ -40,23 +38,20 @@ export function HostTrustDialog({ sessionId, challenge, onCancel, onSaved }: {
   onSaved: () => void;
 }) {
   const t = useT();
-  const inputId = useId();
   const titleId = useId();
-  const [input, setInput] = useState("");
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
-  const matches = input.trim() === challenge.fingerprint;
 
   return (
     <Modal open onOpenChange={(open) => { if (!open && !saving) onCancel(); }}>
       <form role="dialog" aria-modal="true" aria-labelledby={titleId} className="space-y-4"
         onSubmit={async (event) => {
           event.preventDefault();
-          if (!matches || saving) return;
+          if (saving) return;
           setSaving(true);
           setFailed(false);
           try {
-            await api.confirmHostTrust(sessionId, challenge.token, input.trim());
+            await api.confirmHostTrust(sessionId, challenge.token, challenge.fingerprint);
             onCancel();
             onSaved();
           } catch {
@@ -72,15 +67,10 @@ export function HostTrustDialog({ sessionId, challenge, onCancel, onSaved }: {
           <div><dt>{t("hostTrust.received")}</dt><dd><code>{challenge.fingerprint}</code></dd></div>
         </dl>
         <p className="text-sm">{t("hostTrust.instruction")}</p>
-        <div className="space-y-1">
-          <Label htmlFor={inputId}>{t("hostTrust.input")}</Label>
-          <Input id={inputId} value={input} onChange={(event) => setInput(event.target.value)}
-            autoComplete="off" spellCheck={false} maxLength={64} disabled={saving} required />
-        </div>
         {failed && <p role="alert" className="text-sm text-[var(--color-destructive)]">{t("hostTrust.failed")}</p>}
         <div className="flex flex-wrap justify-end gap-2">
           <Button type="button" variant="secondary" onClick={onCancel} disabled={saving}>{t("common.cancel")}</Button>
-          <Button type="submit" disabled={!matches || saving}>{t(saving ? "common.saving" : "hostTrust.confirm")}</Button>
+          <Button type="submit" disabled={saving}>{t(saving ? "common.saving" : "hostTrust.confirm")}</Button>
         </div>
       </form>
     </Modal>
